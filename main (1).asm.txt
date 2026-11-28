@@ -1,0 +1,31 @@
+import struct
+
+MARCA = 0x31564E49  # "INV1"
+TAM_REG = 40
+TAM_CODIGO = 8
+TAM_NOMBRE = 26
+OFS_NOM = 8
+OFS_PRE = 34
+OFS_STK = 38
+
+productos = [
+    ("RMA-001", "Camiseta Local 26/27", 18550, 12),
+    ("RMA-002", "Balon Oficial UCL", 65000, 8),
+    ("RMA-003", "Gorra Negra Club", 32075, 20),
+]
+
+buf = bytearray(struct.pack("<II", MARCA, len(productos)))
+for cod, nom, precio_centavos, stock in productos:
+    reg = bytearray(TAM_REG)
+    c = cod.encode("ascii")[: TAM_CODIGO - 1]
+    n = nom.encode("ascii")[: TAM_NOMBRE - 1]
+    reg[0 : len(c)] = c
+    reg[OFS_NOM : OFS_NOM + len(n)] = n
+    struct.pack_into("<I", reg, OFS_PRE, precio_centavos)
+    struct.pack_into("<H", reg, OFS_STK, stock)
+    buf.extend(reg)
+
+with open("inventario_datos.dat", "wb") as f:
+    f.write(buf)
+
+print("Listo: inventario_datos.dat creado (", len(buf), "bytes )")
